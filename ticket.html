@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRCTC Auto-Fill Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-box i {
+            font-size: 24px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .card h2 i {
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .passenger-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .passenger-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .passenger-header h4 {
+            color: #333;
+        }
+
+        .remove-passenger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .remove-passenger:hover {
+            background: #c82333;
+        }
+
+        .saved-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .saved-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .saved-item-info {
+            flex: 1;
+        }
+
+        .saved-item-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .saved-item-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .saved-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-bottom: none;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .copy-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .copy-section textarea {
+            width: 100%;
+            height: 100px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .bookmarklet {
+            background: #333;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .bookmarklet a {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .status-message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-train"></i> IRCTC Auto-Fill Assistant</h1>
+            <p>Save time by auto-filling your ticket booking details</p>
+        </header>
+
+        <div class="warning-box">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong>Important Notice:</strong> This tool is for educational purposes only. 
+                Please comply with IRCTC's terms of service. Captcha must be entered manually.
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Login Details Card -->
+            <div class="card">
+                <h2><i class="fas fa-lock"></i> Login Details</h2>
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter password">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveLoginDetails()">
+                        <i class="fas fa-save"></i> Save Login
+                    </button>
+                    <button class="btn btn-warning" onclick="loadLoginDetails()">
+                        <i class="fas fa-download"></i> Load Login
+                    </button>
+                </div>
+                
+                <div class="saved-details">
+                    <h3><i class="fas fa-history"></i> Saved Login</h3>
+                    <div id="savedLogin" class="saved-item">
+                        <div class="saved-item-info">
+                            <div class="saved-item-title" id="savedUsername">No saved login</div>
+                        </div>
+                        <div class="saved-item-actions">
+                            <button class="icon-btn" onclick="copyToClipboard('username')" title="Copy Username">
+                                <i class="far fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Journey Details Card -->
+            <div class="card">
+                <h2><i class="fas fa-map-marked-alt"></i> Journey Details</h2>
+                <div class="form-group">
+                    <label><i class="fas fa-map-pin"></i> From Station</label>
+                    <input type="text" id="fromStation" placeholder="e.g., NDLS - New Delhi">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> To Station</label>
+                    <input type="text" id="toStation" placeholder="e.g., BCT - Mumbai Central">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Journey Date</label>
+                    <input type="date" id="journeyDate">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-chair"></i> Class</label>
+                    <select id="travelClass">
+                        <option value="">Select Class</option>
+                        <option value="1A">First AC (1A)</option>
+                        <option value="2A">AC 2 Tier (2A)</option>
+                        <option value="3A">AC 3 Tier (3A)</option>
+                        <option value="SL">Sleeper (SL)</option>
+                        <option value="CC">AC Chair Car (CC)</option>
+                        <option value="2S">Second Sitting (2S)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-train"></i> Train Number (Optional)</label>
+                    <input type="text" id="trainNumber" placeholder="Enter train number">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveJourneyDetails()">
+                        <i class="fas fa-save"></i> Save Journey
+                    </button>
+                    <button class="btn btn-warning" onclick="loadJourneyDetails()">
+                        <i class="fas fa-download"></i> Load Journey
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passenger Details Card -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h2><i class="fas fa-users"></i> Passenger Details</h2>
+            
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('addPassenger')">Add Passenger</div>
+                    <div class="tab" onclick="switchTab('savedPassengers')">Saved Passengers</div>
+                </div>
+                
+                <div id="addPassenger" class="tab-content active">
+                    <div id="passengersContainer">
+                        <!-- Passenger forms will be added here dynamically -->
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="addPassengerForm()">
+                            <i class="fas fa-plus"></i> Add Passenger
+                        </button>
+                        <button class="btn btn-primary" onclick="savePassengers()">
+                            <i class="fas fa-save"></i> Save All Passengers
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="savedPassengers" class="tab-content">
+                    <div id="savedPassengersList"></div>
+                    <button class="btn btn-warning" onclick="loadSavedPassengers()" style="margin-top: 10px;">
+                        <i class="fas fa-sync"></i> Refresh List
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="card">
+            <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="fillAllFields()">
+                    <i class="fas fa-magic"></i> Fill All Fields on IRCTC
+                </button>
+                <button class="btn btn-success" onclick="copyAllDetails()">
+                    <i class="fas fa-copy"></i> Copy All Details
+                </button>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+            </div>
+
+            <!-- Bookmarklet for easy filling -->
+            <div class="bookmarklet">
+                <p><i class="fas fa-star"></i> Drag this bookmarklet to your bookmarks bar:</p>
+                <a href="javascript:(function(){
+                    var script=document.createElement('script');
+                    script.src='https://cdn.jsdelivr.net/gh/your-repo/irctc-autofill/bookmarklet.js';
+                    document.body.appendChild(script);
+                })();">IRCTC AutoFill</a>
+                <p style="font-size: 0.9em; margin-top: 10px;">Click the bookmarklet when on IRCTC page to auto-fill</p>
+            </div>
+
+            <!-- Copy Section -->
+            <div class="copy-section">
+                <h3><i class="fas fa-clipboard"></i> All Details (Copy & Paste)</h3>
+                <textarea id="allDetailsText" readonly></textarea>
+                <button class="btn btn-primary" onclick="copyToClipboardText()">
+                    <i class="fas fa-copy"></i> Copy to Clipboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Message -->
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script>
+        // Global variables
+        let passengerCount = 1;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllSavedData();
+            addPassengerForm(); // Add first passenger form
+        });
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            if (tabId === 'savedPassengers') {
+                loadSavedPassengers();
+            }
+        }
+
+        // Add new passenger form
+        function addPassengerForm() {
+            const container = document.getElementById('passengersContainer');
+            const passengerDiv = document.createElement('div');
+            passengerDiv.className = 'passenger-card';
+            passengerDiv.id = `passenger_${passengerCount}`;
+            
+            passengerDiv.innerHTML = `
+                <div class="passenger-header">
+                    <h4>Passenger ${passengerCount}</h4>
+                    <button class="remove-passenger" onclick="removePassenger(${passengerCount})">×</button>
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="passengerName_${passengerCount}" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="passengerAge_${passengerCount}" placeholder="Age">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="passengerGender_${passengerCount}">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Transgender">Transgender</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Berth Preference</label>
+                    <select id="passengerBerth_${passengerCount}">
+                        <option value="">No Preference</option>
+                        <option value="Lower">Lower</option>
+                        <option value="Middle">Middle</option>
+                        <option value="Upper">Upper</option>
+                        <option value="Side Lower">Side Lower</option>
+                        <option value="Side Upper">Side Upper</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nationality</label>
+                    <select id="passengerNationality_${passengerCount}">
+                        <option value="Indian">Indian</option>
+                        <option value="Foreigner">Foreigner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="passengerSenior_${passengerCount}"> Senior Citizen</label>
+                </div>
+            `;
+            
+            container.appendChild(passengerDiv);
+            passengerCount++;
+        }
+
+        // Remove passenger form
+        function removePassenger(id) {
+            const element = document.getElementById(`passenger_${id}`);
+            if (element && document.getElementById('passengersContainer').children.length > 1) {
+                element.remove();
+            } else {
+                showStatus('At least one passenger is required', 'error');
+            }
+        }
+
+        // Save login details to localStorage
+        function saveLoginDetails() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showStatus('Please enter both username and password', 'error');
+                return;
+            }
+            
+            const loginData = {
+                username: username,
+                password: btoa(password) // Simple encoding, not secure for production
+            };
+            
+            localStorage.setItem('irctc_login', JSON.stringify(loginData));
+            document.getElementById('savedUsername').innerText = username;
+            showStatus('Login details saved successfully!', 'success');
+        }
+
+        // Load login details from localStorage
+        function loadLoginDetails() {
+            const savedData = localStorage.getItem('irctc_login');
+            if (savedData) {
+                const loginData = JSON.parse(savedData);
+                document.getElementById('username').value = loginData.username || '';
+                document.getElementById('password').value = loginData.password ? atob(loginData.password) : '';
+                document.getElementById('savedUsername').innerText = loginData.username || 'No saved login';
+                showStatus('Login details loaded successfully!', 'success');
+            } else {
+                showStatus('No saved login details found', 'error');
+            }
+        }
+
+        // Save journey details
+        function saveJourneyDetails() {
+            const journeyData = {
+                fromStation: document.getElementById('fromStation').value,
+                toStation: document.getElementById('toStation').value,
+                journeyDate: document.getElementById('journeyDate').value,
+                travelClass: document.getElementById('travelClass').value,
+                trainNumber: document.getElementById('trainNumber').value
+            };
+            
+            localStorage.setItem('irctc_journey', JSON.stringify(journeyData));
+            showStatus('Journey details saved successfully!', 'success');
+        }
+
+        // Load journey details
+        function loadJourneyDetails() {
+            const savedData = localStorage.getItem('irctc_journey');
+            if (savedData) {
+                const journeyData = JSON.parse(savedData);
+                document.getElementById('fromStation').value = journeyData.fromStation || '';
+                document.getElementById('toStation').value = journeyData.toStation || '';
+                document.getElementById('journeyDate').value = journeyData.journeyDate || '';
+                document.getElementById('travelClass').value = journeyData.travelClass || '';
+                document.getElementById('trainNumber').value = journeyData.trainNumber || '';
+                showStatus('Journey details loaded successfully!', 'success');
+            } else {
+                showStatus('No saved journey details found', 'error');
+            }
+        }
+
+        // Save passengers
+        function savePassengers() {
+            const passengers = [];
+            const passengerForms = document.querySelectorAll('[id^="passenger_"]');
+            
+            passengerForms.forEach(form => {
+                const id = form.id.split('_')[1];
+                const passenger = {
+                    name: document.getElementById(`passengerName_${id}`).value,
+                    age: document.getElementById(`passengerAge_${id}`).value,
+                    gender: document.getElementById(`passengerGender_${id}`).value,
+                    berth: document.getElementById(`passengerBerth_${id}`).value,
+                    nationality: document.getElementById(`passengerNationality_${id}`).value,
+                    senior: document.getElementById(`passengerSenior_${id}`).checked
+                };
+                
+                if (passenger.name && passenger.age) {
+                    passengers.push(passenger);
+                }
+            });
+            
+            if (passengers.length === 0) {
+                showStatus('Please add at least one passenger with name and age', 'error');
+                return;
+            }
+            
+            localStorage.setItem('irctc_passengers', JSON.stringify(passengers));
+            showStatus(`${passengers.length} passenger(s) saved successfully!`, 'success');
+        }
+
+        // Load saved passengers list
+        function loadSavedPassengers() {
+            const savedPassengers = localStorage.getItem('irctc_passengers');
+            const container = document.getElementById('savedPassengersList');
+            
+            if (!savedPassengers) {
+                container.innerHTML = '<p>No saved passengers found</p>';
+                return;
+            }
+            
+            const passengers = JSON.parse(savedPassengers);
+            let html = '<div class="saved-items">';
+            
+            passengers.forEach((passenger, index) => {
+                html += `
+                    <div class="saved-item">
+                        <div class="saved-item-info">
+                            <div class="saved-item-title">${passenger.name}</div>
+                            <div class="saved-item-desc">
+                                Age: ${passenger.age}, ${passenger.gender}, ${passenger.berth || 'No berth pref'}
+                            </div>
+                        </div>
+                        <div class="saved-item-actions">
+                            <button class="icon-btn" onclick="usePassenger(${index})" title="Use this passenger">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Use a saved passenger
+        function usePassenger(index) {
+            const savedPassengers = JSON.parse(localStorage.getItem('irctc_passengers'));
+            const passenger = savedPassengers[index];
+            
+            // Add new passenger form
+            addPassengerForm();
+            
+            // Fill the last form with saved data
+            const lastId = passengerCount - 1;
+            document.getElementById(`passengerName_${lastId}`).value = passenger.name;
+            document.getElementById(`passengerAge_${lastId}`).value = passenger.age;
+            document.getElementById(`passengerGender_${lastId}`).value = passenger.gender;
+            document.getElementById(`passengerBerth_${lastId}`).value = passenger.berth || '';
+            document.getElementById(`passengerNationality_${lastId}`).value = passenger.nationality || 'Indian';
+            document.getElementById(`passengerSenior_${lastId}`).checked = passenger.senior || false;
+            
+            switchTab('addPassenger');
+            showStatus('Passenger added to form!', 'success');
+        }
+
+        // Fill all fields on IRCTC (opens new window with instructions)
+        function fillAllFields() {
+            const allData = getAllDetails();
+            
+            // Create a new window with instructions
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(`
+                <html>
+                <head>
+                    <title>IRCTC Auto-Fill Instructions</title>
+                    <style>
+                        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+                        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+                        h2 { color: #333; }
+                        .step { margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #667eea; }
+                        code { background: #e0e0e0; padding: 2px 5px; border-radius: 3px; }
+                        .details { background: #e8f4fd; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                        .btn { background: #667eea; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <h2>📝 IRCTC Auto-Fill Instructions</h2>
+                        
+                        <div class="step">
+                            <strong>Step 1:</strong> Go to IRCTC website and login
+                        </div>
+                        
+                        <div class="step">
+                            <strong>Step 2:</strong> Open browser console (F12) and paste:
+                            <br><br>
+                            <code style="display:block; padding:10px; background:#333; color:#fff;">
+                                ${generateFillScript(allData)}
+                            </code>
+                        </div>
+                        
+                        <div class="step">
+                            <strong>Step 3:</strong> Press Enter to auto-fill the form
+                        </div>
+                        
+                        <div class="details">
+                            <h4>Your Details:</h4>
+                            <pre>${JSON.stringify(allData, null, 2)}</pre>
+                        </div>
+                        
+                        <button class="btn" onclick="window.close()">Close</button>
+                    </div>
+                </body>
+                </html>
+            `);
+        }
+
+        // Generate fill script
+        function generateFillScript(data) {
+            return `
+// IRCTC Auto-Fill Script
+(function() {
+    function setValue(selector, value) {
+        const el = document.querySelector(selector);
+        if (el) {
+            el.value = value;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    
+    // Fill login (if on login page)
+    setValue('input[formcontrolname="userid"]', '${data.login.username || ''}');
+    setValue('input[formcontrolname="password"]', '${data.login.password || ''}');
+    
+    // Fill journey details
+    setValue('input[placeholder*="From"]', '${data.journey.fromStation || ''}');
+    setValue('input[placeholder*="To"]', '${data.journey.toStation || ''}');
+    setValue('input[placeholder*="Date"]', '${data.journey.journeyDate || ''}');
+    
+    // Fill passengers
+    ${data.passengers.map((p, i) => `
+    if (document.querySelectorAll('input[placeholder="Name"]')[${i}]) {
+        document.querySelectorAll('input[placeholder="Name"]')[${i}].value = '${p.name || ''}';
+        document.querySelectorAll('input[placeholder="Age"]')[${i}].value = '${p.age || ''}';
+    }`).join('\n    ')}
+    
+    console.log('✅ Auto-fill completed! Please verify and enter captcha manually.');
+})();`;
+        }
+
+        // Get all details
+        function getAllDetails() {
+            const loginData = JSON.parse(localStorage.getItem('irctc_login') || '{"username":"","password":""}');
+            const journeyData = JSON.parse(localStorage.getItem('irctc_journey') || '{}');
+            const passengersData = JSON.parse(localStorage.getItem('irctc_passengers') || '[]');
+            
+            return {
+                login: {
+                    username: loginData.username || '',
+                    password: loginData.password ? atob(loginData.password) : ''
+                },
+                journey: journeyData,
+                passengers: passengersData
+            };
+        }
+
+        // Copy all details to textarea
+        function copyAllDetails() {
+            const allData = getAllDetails();
+            const textarea = document.getElementById('allDetailsText');
+            textarea.value = JSON.stringify(allData, null, 2);
+            showStatus('Details copied to text area', 'success');
+        }
+
+        // Copy to clipboard
+        function copyToClipboardText() {
+            const textarea = document.getElementById('allDetailsText');
+            textarea.select();
+            document.execCommand('copy');
+            showStatus('Copied to clipboard!', 'success');
+        }
+
+        // Copy single field
+        function copyToClipboard(fieldId) {
+            const value = document.getElementById(fieldId).value;
+            navigator.clipboard.writeText(value).then(() => {
+                showStatus('Copied to clipboard!', 'success');
+            });
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all saved data?')) {
+                localStorage.clear();
+                document.querySelectorAll('input, select, textarea').forEach(el => {
+                    if (el.type !== 'button' && el.type !== 'submit') {
+                        el.value = '';
+                        if (el.type === 'checkbox') el.checked = false;
+                    }
+                });
+                document.getElementById('passengersContainer').innerHTML = '';
+                passengerCount = 1;
+                addPassengerForm();
+                document.getElementById('savedUsername').innerText = 'No saved login';
+                showStatus('All data cleared!', 'success');
+            }
+        }
+
+        // Load all saved data
+        function loadAllSavedData() {
+            loadLoginDetails();
+            loadJourneyDetails();
+            
+            const savedPassengers = localStorage.getItem('irctc_passengers');
+            if (savedPassengers) {
+                const passengers = JSON.parse(savedPassengers);
+                document.getElementById('passengersContainer').innerHTML = '';
+                passengerCount = 1;
+                
+                passengers.forEach(passenger => {
+                    addPassengerForm();
+                    const id = passengerCount - 1;
+                    document.getElementById(`passengerName_${id}`).value = passenger.name || '';
+                    document.getElementById(`passengerAge_${id}`).value = passenger.age || '';
+                    document.getElementById(`passengerGender_${id}`).value = passenger.gender || 'Male';
+                    document.getElementById(`passengerBerth_${id}`).value = passenger.berth || '';
+                    document.getElementById(`passengerNationality_${id}`).value = passenger.nationality || 'Indian';
+                    document.getElementById(`passengerSenior_${id}`).checked = passenger.senior || false;
+                });
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
